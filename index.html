@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIGEO</title>
+<meta name="description" content="SIGEO — Sistema de Gestão Escolar Offline">
+<meta name="theme-color" content="#1f6feb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SIGEO">
+<style>
+  html, body { margin:0; height:100%; background:#f5f6f8; font-family:"Segoe UI", Roboto, Arial, sans-serif; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; }
+  /* Tela de abertura: fica por baixo do SIGEO enquanto ele carrega */
+  #abertura { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:#1f6feb; color:#fff; text-align:center; padding:24px; transition:opacity .3s; z-index:2; }
+  #abertura img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
+  #abertura h1 { margin:0; font-size:26px; letter-spacing:.02em; }
+  #abertura p { margin:0; opacity:.9; font-size:15px; max-width:340px; line-height:1.45; }
+  #abertura .gira { width:28px; height:28px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:g 0.9s linear infinite; }
+  @keyframes g { to { transform:rotate(360deg); } }
+  #abertura a { color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.5); padding:9px 16px; border-radius:10px;
+    text-decoration:none; font-weight:600; font-size:14px; display:none; }
+  #abertura.lento a { display:inline-block; }
+  #abertura.sumir { opacity:0; pointer-events:none; }
+  /* Atalho "abrir direto": aparece por alguns segundos depois que o SIGEO carrega, para o caso de o Google mostrar erro ou pedir login */
+  #fuga { position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:3;
+    background:#1d2330; color:#fff; text-decoration:none; font-size:13px; font-weight:600; padding:9px 14px; border-radius:20px;
+    box-shadow:0 4px 14px rgba(0,0,0,.3); display:none; align-items:center; gap:10px; white-space:nowrap; }
+  #fuga.on { display:inline-flex; }
+  #fuga button { background:none; border:0; color:#aab3c5; font-size:16px; padding:0 0 0 4px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="abertura">
+  <img src="icones/icon-192.png" alt="">
+  <h1>SIGEO</h1>
+  <p id="msg">Abrindo o seu diário…</p>
+  <div class="gira" id="gira"></div>
+  <a id="direto" href="#">Não abriu? Abrir direto no navegador</a>
+</div>
+<a id="fuga" href="#">Apareceu erro ou pedido de login? Abrir direto ↗<button type="button" aria-label="Fechar">✕</button></a>
+
+<script>
+  // Endereço do SIGEO no Google (implantação compartilhada).
+  const SIGEO_URL = 'https://script.google.com/macros/s/AKfycbwSNzBy5dwt3mM9JQSIBDN232BuYpxC1x-dbPZ1tz6CKuaGoHU7BOcwVH6NlUd-YBB4/exec';
+
+  const abertura = document.getElementById('abertura');
+  document.getElementById('direto').href = SIGEO_URL;
+  const fuga = document.getElementById('fuga');
+  fuga.href = SIGEO_URL;
+  fuga.querySelector('button').onclick = e => { e.preventDefault(); e.stopPropagation(); fuga.classList.remove('on'); };
+  // Quem escolhe "abrir direto" passa a abrir sempre assim neste aparelho
+  fuga.addEventListener('click', () => localStorage.setItem('sigeo-direto', '1'));
+  document.getElementById('direto').addEventListener('click', () => localStorage.setItem('sigeo-direto', '1'));
+
+  // Modo direto: em vez de abrir o SIGEO dentro do app, vai para a página do Google.
+  // Use ?direto=1 uma vez para ligar e ?direto=0 para desligar (fica guardado neste aparelho).
+  const q = new URLSearchParams(location.search);
+  if (q.has('direto')) localStorage.setItem('sigeo-direto', q.get('direto') === '1' ? '1' : '0');
+  const direto = localStorage.getItem('sigeo-direto') === '1';
+
+  if (!navigator.onLine) {
+    document.getElementById('msg').textContent = 'Sem internet. Por enquanto, o SIGEO precisa de conexão para abrir. Conecte-se e toque aqui para tentar de novo.';
+    document.getElementById('gira').style.display = 'none';
+    abertura.onclick = () => location.reload();
+    addEventListener('online', () => location.reload());
+  } else if (direto) {
+    location.replace(SIGEO_URL);
+  } else {
+    const f = document.createElement('iframe');
+    f.id = 'app'; f.title = 'SIGEO';
+    f.allow = 'fullscreen; clipboard-read; clipboard-write';
+    f.allowFullscreen = true;
+    f.src = SIGEO_URL;
+    f.addEventListener('load', () => {
+      setTimeout(() => abertura.classList.add('sumir'), 400);
+      fuga.classList.add('on'); clearTimeout(fuga._t); fuga._t = setTimeout(() => fuga.classList.remove('on'), 12000);
+    });
+    document.body.appendChild(f);
+    // Se demorar muito, oferece abrir direto
+    setTimeout(() => abertura.classList.add('lento'), 8000);
+  }
+
+  // Service worker: guarda a casca no aparelho e permite instalar como aplicativo
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

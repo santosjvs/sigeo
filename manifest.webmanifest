@@ -1,0 +1,18 @@
+{
+  "name": "SIGEO — Sistema de Gestão Escolar Offline",
+  "short_name": "SIGEO",
+  "description": "Diário de classe: notas, frequência, conteúdo, horário e calendário.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f6feb",
+  "theme_color": "#1f6feb",
+  "icons": [
+    { "src": "icones/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

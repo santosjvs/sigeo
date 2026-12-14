@@ -1,8 +1,8 @@
 // Service worker da casca do SIGEO.
 // Guarda só os arquivos desta casca (página, ícones, manifesto). Os dados e o SIGEO em si continuam no Google.
 // Ao mudar qualquer arquivo da casca, aumente a VERSAO para os aparelhos baixarem a nova.
-const VERSAO = 'casca-1';
-const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest',
+const VERSAO = 'casca-2';
+const ARQUIVOS = ['./', 'index.html', 'instalar.html', 'manifest.webmanifest',
   'icones/icon-192.png', 'icones/icon-512.png', 'icones/icon-maskable-512.png',
   'icones/apple-touch-icon.png', 'icones/favicon.png'];
 

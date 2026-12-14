@@ -45,6 +45,11 @@
 <a id="fuga" href="#">Apareceu erro ou pedido de login? Abrir direto ↗<button type="button" aria-label="Fechar">✕</button></a>
 
 <script>
+  // Garante o link do manifesto (sem ele o navegador não oferece a instalação)
+  if (!document.querySelector('link[rel=manifest]')) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+  }
+
   // Endereço do SIGEO no Google (implantação compartilhada).
   const SIGEO_URL = 'https://script.google.com/macros/s/AKfycbwSNzBy5dwt3mM9JQSIBDN232BuYpxC1x-dbPZ1tz6CKuaGoHU7BOcwVH6NlUd-YBB4/exec';
 

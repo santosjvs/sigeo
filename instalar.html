@@ -40,6 +40,11 @@
 </main>
 
 <script>
+  // Garante o link do manifesto (sem ele o navegador não oferece a instalação)
+  if (!document.querySelector('link[rel=manifest]')) {
+    const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest';
+    document.head.appendChild(l); window.SIGEO_MANIFESTO_RECOLOCADO = true;
+  }
   const lista = document.getElementById('lista'), btn = document.getElementById('instalar'), sit = document.getElementById('situacao');
   const itens = {};
   function marcar(chave, ok, texto, det) {
@@ -67,12 +72,16 @@
 
   (async () => {
     marcar('ua', true, 'Navegador', navigator.userAgent);
+    marcar('url', true, 'Endereço aberto', location.href + (document.referrer ? ' · veio de: ' + document.referrer : ''));
     marcar('https', isSecureContext, 'Conexão segura (https)');
     const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     marcar('modo', true, 'Aberto como ' + (standalone ? 'app instalado' : 'página do navegador'));
 
-    // Manifesto
+    // Manifesto (se algo no aparelho tirou o link da página, ele é recolocado)
     try {
+      const links = [...document.querySelectorAll('link')].map(l => l.rel + '=' + l.getAttribute('href'));
+      marcar('head', true, 'Links no cabeçalho: ' + links.length, links.join(' · ') || 'nenhum');
+      if (window.SIGEO_MANIFESTO_RECOLOCADO) marcar('rep', false, 'O link do manifesto tinha sumido e foi recolocado', 'algo no aparelho ou na rede altera a página');
       const href = document.querySelector('link[rel=manifest]').href;
       const r = await fetch(href, { cache: 'no-store' });
       const m = await r.json();

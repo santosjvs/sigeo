@@ -20,21 +20,26 @@
   #abertura img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
   #abertura h1 { margin:0; font-size:26px; letter-spacing:.02em; }
   #abertura p { margin:0; opacity:.9; font-size:15px; max-width:340px; line-height:1.45; }
-  #abertura .gira { width:28px; height:28px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:g 0.9s linear infinite; }
+  .gira { width:28px; height:28px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:g 0.9s linear infinite; }
   @keyframes g { to { transform:rotate(360deg); } }
   #abertura.sumir { opacity:0; pointer-events:none; }
-  /* Quando o Google não abre dentro do app (janela anônima, login bloqueado): oferece entrar direto */
+  /* Cartão de login: o Google não deixa fazer login dentro do app, então o login acontece numa janelinha */
   #entrar { position:fixed; inset:0; z-index:3; display:none; align-items:center; justify-content:center; padding:20px;
-    background:rgba(15,25,45,.55); }
+    background:#1f6feb; }
   #entrar.on { display:flex; }
   #entrar .cx { background:#fff; color:#1d2330; max-width:420px; width:100%; border-radius:16px; padding:24px 22px 18px;
     box-shadow:0 12px 36px rgba(0,0,0,.3); text-align:center; }
   #entrar img { width:64px; height:64px; border-radius:16px; }
   #entrar h2 { margin:10px 0 8px; font-size:20px; }
   #entrar p { margin:0 0 10px; font-size:15px; line-height:1.5; color:#3d4556; }
-  #entrar a.pri { display:block; margin:16px 0 8px; padding:13px 16px; border-radius:11px; background:#1f6feb; color:#fff;
-    font-weight:700; font-size:16px; text-decoration:none; }
-  #entrar button { background:none; border:0; color:#5d6678; font:inherit; font-size:14px; padding:8px; cursor:pointer; text-decoration:underline; }
+  #entrar .bt { display:block; width:100%; box-sizing:border-box; margin:16px 0 8px; padding:13px 16px; border-radius:11px; border:0;
+    background:#1f6feb; color:#fff; font:inherit; font-weight:700; font-size:16px; text-decoration:none; cursor:pointer; }
+  #entrar .lk { display:inline-block; background:none; border:0; color:#5d6678; font:inherit; font-size:14px; padding:8px; cursor:pointer; text-decoration:underline; }
+  #entrar .gira { border-color:#d6e2fb; border-top-color:#1f6feb; margin:8px auto 4px; }
+  #entrar [data-m] { display:none; }
+  #entrar[data-modo=login] [data-m~=login], #entrar[data-modo=esperando] [data-m~=esperando], #entrar[data-modo=bloqueado] [data-m~=bloqueado] { display:block; }
+  #entrar .lk[data-m] { display:none; }
+  #entrar[data-modo=login] .lk[data-m~=login], #entrar[data-modo=esperando] .lk[data-m~=esperando], #entrar[data-modo=bloqueado] .lk[data-m~=bloqueado] { display:inline-block; }
 </style>
 </head>
 <body>
@@ -44,15 +49,30 @@
   <p id="msg">Abrindo o seu diário…</p>
   <div class="gira" id="gira"></div>
 </div>
-<div id="entrar" role="dialog" aria-modal="true" aria-labelledby="entrarTit">
+<div id="entrar" role="dialog" aria-modal="true" aria-labelledby="entrarTit" data-modo="login">
   <div class="cx">
     <img src="icones/icon-192.png" alt="">
-    <h2 id="entrarTit">Entre com a sua conta Google</h2>
-    <p>O navegador não deixou o Google pedir o seu login aqui dentro do aplicativo.
-      Isso acontece numa <b>janela anônima</b> ou quando o navegador bloqueia o login de outros sites.</p>
-    <p>Toque no botão abaixo: o SIGEO abre direto no navegador e pede a sua conta Google.</p>
-    <a class="pri" id="direto" href="#">Entrar com o Google</a>
-    <button type="button" id="verAssim">O SIGEO já abriu? Fechar este aviso</button>
+    <h2 id="entrarTit" data-m="login">Entre com a sua conta Google</h2>
+    <h2 data-m="esperando">Entre na janela do Google</h2>
+    <h2 data-m="bloqueado">Abra o SIGEO direto no navegador</h2>
+    <div data-m="login">
+      <p>Para usar o SIGEO, entre na sua conta Google. Vai abrir uma <b>janela do Google</b> só para isso.</p>
+      <p id="dicaDeNovo" hidden>Ainda não deu certo. Toque de novo e confira se entrou na conta certa.</p>
+      <button type="button" class="bt" id="btEntrar">Entrar com o Google</button>
+    </div>
+    <div data-m="esperando">
+      <p>Escolha a sua conta e digite a senha na janela do Google.</p>
+      <p>Quando o SIGEO aparecer lá, <b>feche aquela janela</b> (ou volte para cá). O SIGEO abre aqui sozinho.</p>
+      <div class="gira"></div>
+      <button type="button" class="bt" id="btJaEntrei">Já entrei</button>
+    </div>
+    <div data-m="bloqueado">
+      <p>Você entrou na conta, mas <b>este navegador não deixa</b> o SIGEO abrir dentro do aplicativo.
+        Isso acontece na janela anônima, no Safari e em navegadores com proteção extra.</p>
+      <a class="bt" id="btDireto" href="#">Abrir o SIGEO</a>
+    </div>
+    <a class="lk" data-m="login esperando" id="lkDireto" href="#">Prefiro abrir direto no navegador</a>
+    <button type="button" class="lk" data-m="bloqueado" id="lkDeNovo">Ainda não entrei: tentar de novo</button>
   </div>
 </div>
 
@@ -66,11 +86,10 @@
   const SIGEO_URL = 'https://script.google.com/macros/s/AKfycbwSNzBy5dwt3mM9JQSIBDN232BuYpxC1x-dbPZ1tz6CKuaGoHU7BOcwVH6NlUd-YBB4/exec';
 
   const abertura = document.getElementById('abertura'), entrar = document.getElementById('entrar');
-  const direto = document.getElementById('direto');
-  direto.href = SIGEO_URL;
-  // Quem escolhe "entrar direto" passa a abrir sempre assim neste aparelho
-  direto.addEventListener('click', () => { try { localStorage.setItem('sigeo-direto', '1'); } catch (e) {} });
-  document.getElementById('verAssim').onclick = () => { entrar.classList.remove('on'); abertura.classList.add('sumir'); };
+  const lembrarDireto = () => { try { localStorage.setItem('sigeo-direto', '1'); } catch (e) {} };
+  for (const id of ['btDireto', 'lkDireto']) {
+    const a = document.getElementById(id); a.href = SIGEO_URL; a.addEventListener('click', lembrarDireto);
+  }
 
   // Modo direto: em vez de abrir o SIGEO dentro do app, vai para a página do Google.
   // Use ?direto=1 uma vez para ligar e ?direto=0 para desligar (fica guardado neste aparelho).
@@ -89,24 +108,62 @@
   } else if (modoDireto) {
     location.replace(SIGEO_URL);
   } else {
-    // O SIGEO (e a tela "Pedir acesso") avisam com a mensagem "sigeo-ok" quando abrem.
-    // Se o aviso não chega, o Google mostrou erro (401) ou pediu login, o que não funciona dentro do app.
-    let abriu = false, espera = null;
-    const semAviso = () => { if (abriu) return; abertura.classList.add('sumir'); entrar.classList.add('on'); };
-    addEventListener('message', e => {
-      if (e.data !== 'sigeo-ok' || !/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
-      abriu = true; clearTimeout(espera);
-      abertura.classList.add('sumir'); entrar.classList.remove('on');
-    });
+    /* Como funciona:
+       1. O SIGEO abre dentro do app (moldura). Quando abre, ele avisa com a mensagem "sigeo-ok".
+       2. Sem aviso, o Google pediu login ou deu erro 401: o login não funciona dentro de molduras.
+          O cartão abre o login numa janela do Google. Ao terminar, o SIGEO dessa janela avisa ("sigeo-login-ok")
+          ou a pessoa volta para o app: a moldura é recarregada, agora com a conta conectada.
+       3. Se mesmo com a conta conectada a moldura falhar, o navegador bloqueia (janela anônima, Safari...):
+          só resta abrir direto no navegador. */
+    const ehGoogle = o => /^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(o);
+    let abriu = false, espera = null, janela = null, logou = false, tentativas = 0;
     const f = document.createElement('iframe');
     f.id = 'app'; f.title = 'SIGEO';
     f.allow = 'fullscreen; clipboard-read; clipboard-write';
     f.allowFullscreen = true;
-    f.src = SIGEO_URL;
-    // Depois que a moldura carrega, o SIGEO tem alguns segundos para avisar; sem aviso, oferece entrar direto.
+
+    const modo = m => { entrar.dataset.modo = m; entrar.classList.add('on'); abertura.classList.add('sumir'); };
+    const semAviso = () => {
+      if (abriu) return;
+      if (logou || tentativas >= 2) return modo('bloqueado'); // entrou (ou tentou duas vezes) e mesmo assim não abriu aqui dentro
+      document.getElementById('dicaDeNovo').hidden = tentativas < 1;
+      modo('login');
+    };
+    const carregar = () => {
+      abriu = false; clearTimeout(espera);
+      entrar.classList.remove('on'); abertura.classList.remove('sumir');
+      f.src = SIGEO_URL + (tentativas ? '?t=' + Date.now() : '');
+      espera = setTimeout(semAviso, 25000);           // nem a moldura carregou
+    };
+    // Depois que a moldura carrega, o SIGEO tem alguns segundos para avisar.
     f.addEventListener('load', () => { if (abriu) return; clearTimeout(espera); espera = setTimeout(semAviso, 6000); });
+
+    const voltouDoLogin = () => {
+      if (entrar.dataset.modo !== 'esperando' || !entrar.classList.contains('on')) return;
+      try { if (janela && !janela.closed) janela.close(); } catch (e) {}
+      janela = null; tentativas++; carregar();
+    };
+    addEventListener('message', e => {
+      if (!ehGoogle(e.origin)) return;
+      if (e.data === 'sigeo-ok') { abriu = true; clearTimeout(espera); abertura.classList.add('sumir'); entrar.classList.remove('on'); }
+      else if (e.data === 'sigeo-login-ok') { logou = true; voltouDoLogin(); }
+    });
+    // Voltou para o app (fechou a janela do Google ou trocou de aba): tenta de novo por dentro.
+    let tVolta = null;
+    const aoVoltar = () => { clearTimeout(tVolta); tVolta = setTimeout(voltouDoLogin, 500); };
+    addEventListener('focus', aoVoltar);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aoVoltar(); });
+
+    document.getElementById('btEntrar').onclick = () => {
+      janela = window.open(SIGEO_URL, 'sigeoLogin', 'popup,width=520,height=700');
+      if (!janela) { lembrarDireto(); location.assign(SIGEO_URL); return; }  // janela bloqueada: abre direto
+      modo('esperando');
+    };
+    document.getElementById('btJaEntrei').onclick = () => voltouDoLogin();
+    document.getElementById('lkDeNovo').onclick = () => { logou = false; tentativas = 0; document.getElementById('dicaDeNovo').hidden = true; modo('login'); };
+
     document.body.appendChild(f);
-    espera = setTimeout(semAviso, 25000); // nem a moldura carregou
+    carregar();
   }
 
   // Service worker: guarda a casca no aparelho e permite instalar como aplicativo

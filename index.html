@@ -14,7 +14,7 @@
 <style>
   html, body { margin:0; height:100%; background:#f5f6f8; font-family:"Segoe UI", Roboto, Arial, sans-serif; }
   #app { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; }
-  /* Tela de abertura: fica por baixo do SIGEO enquanto ele carrega */
+  /* Tela de abertura: fica por cima do SIGEO até ele avisar que abriu */
   #abertura { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
     background:#1f6feb; color:#fff; text-align:center; padding:24px; transition:opacity .3s; z-index:2; }
   #abertura img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
@@ -22,16 +22,19 @@
   #abertura p { margin:0; opacity:.9; font-size:15px; max-width:340px; line-height:1.45; }
   #abertura .gira { width:28px; height:28px; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:g 0.9s linear infinite; }
   @keyframes g { to { transform:rotate(360deg); } }
-  #abertura a { color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.5); padding:9px 16px; border-radius:10px;
-    text-decoration:none; font-weight:600; font-size:14px; display:none; }
-  #abertura.lento a { display:inline-block; }
   #abertura.sumir { opacity:0; pointer-events:none; }
-  /* Atalho "abrir direto": aparece por alguns segundos depois que o SIGEO carrega, para o caso de o Google mostrar erro ou pedir login */
-  #fuga { position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:3;
-    background:#1d2330; color:#fff; text-decoration:none; font-size:13px; font-weight:600; padding:9px 14px; border-radius:20px;
-    box-shadow:0 4px 14px rgba(0,0,0,.3); display:none; align-items:center; gap:10px; white-space:nowrap; }
-  #fuga.on { display:inline-flex; }
-  #fuga button { background:none; border:0; color:#aab3c5; font-size:16px; padding:0 0 0 4px; cursor:pointer; }
+  /* Quando o Google não abre dentro do app (janela anônima, login bloqueado): oferece entrar direto */
+  #entrar { position:fixed; inset:0; z-index:3; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(15,25,45,.55); }
+  #entrar.on { display:flex; }
+  #entrar .cx { background:#fff; color:#1d2330; max-width:420px; width:100%; border-radius:16px; padding:24px 22px 18px;
+    box-shadow:0 12px 36px rgba(0,0,0,.3); text-align:center; }
+  #entrar img { width:64px; height:64px; border-radius:16px; }
+  #entrar h2 { margin:10px 0 8px; font-size:20px; }
+  #entrar p { margin:0 0 10px; font-size:15px; line-height:1.5; color:#3d4556; }
+  #entrar a.pri { display:block; margin:16px 0 8px; padding:13px 16px; border-radius:11px; background:#1f6feb; color:#fff;
+    font-weight:700; font-size:16px; text-decoration:none; }
+  #entrar button { background:none; border:0; color:#5d6678; font:inherit; font-size:14px; padding:8px; cursor:pointer; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -40,9 +43,18 @@
   <h1>SIGEO</h1>
   <p id="msg">Abrindo o seu diário…</p>
   <div class="gira" id="gira"></div>
-  <a id="direto" href="#">Não abriu? Abrir direto no navegador</a>
 </div>
-<a id="fuga" href="#">Apareceu erro ou pedido de login? Abrir direto ↗<button type="button" aria-label="Fechar">✕</button></a>
+<div id="entrar" role="dialog" aria-modal="true" aria-labelledby="entrarTit">
+  <div class="cx">
+    <img src="icones/icon-192.png" alt="">
+    <h2 id="entrarTit">Entre com a sua conta Google</h2>
+    <p>O navegador não deixou o Google pedir o seu login aqui dentro do aplicativo.
+      Isso acontece numa <b>janela anônima</b> ou quando o navegador bloqueia o login de outros sites.</p>
+    <p>Toque no botão abaixo: o SIGEO abre direto no navegador e pede a sua conta Google.</p>
+    <a class="pri" id="direto" href="#">Entrar com o Google</a>
+    <button type="button" id="verAssim">O SIGEO já abriu? Fechar este aviso</button>
+  </div>
+</div>
 
 <script>
   // Garante o link do manifesto (sem ele o navegador não oferece a instalação)
@@ -53,41 +65,48 @@
   // Endereço do SIGEO no Google (implantação compartilhada).
   const SIGEO_URL = 'https://script.google.com/macros/s/AKfycbwSNzBy5dwt3mM9JQSIBDN232BuYpxC1x-dbPZ1tz6CKuaGoHU7BOcwVH6NlUd-YBB4/exec';
 
-  const abertura = document.getElementById('abertura');
-  document.getElementById('direto').href = SIGEO_URL;
-  const fuga = document.getElementById('fuga');
-  fuga.href = SIGEO_URL;
-  fuga.querySelector('button').onclick = e => { e.preventDefault(); e.stopPropagation(); fuga.classList.remove('on'); };
-  // Quem escolhe "abrir direto" passa a abrir sempre assim neste aparelho
-  fuga.addEventListener('click', () => localStorage.setItem('sigeo-direto', '1'));
-  document.getElementById('direto').addEventListener('click', () => localStorage.setItem('sigeo-direto', '1'));
+  const abertura = document.getElementById('abertura'), entrar = document.getElementById('entrar');
+  const direto = document.getElementById('direto');
+  direto.href = SIGEO_URL;
+  // Quem escolhe "entrar direto" passa a abrir sempre assim neste aparelho
+  direto.addEventListener('click', () => { try { localStorage.setItem('sigeo-direto', '1'); } catch (e) {} });
+  document.getElementById('verAssim').onclick = () => { entrar.classList.remove('on'); abertura.classList.add('sumir'); };
 
   // Modo direto: em vez de abrir o SIGEO dentro do app, vai para a página do Google.
   // Use ?direto=1 uma vez para ligar e ?direto=0 para desligar (fica guardado neste aparelho).
   const q = new URLSearchParams(location.search);
-  if (q.has('direto')) localStorage.setItem('sigeo-direto', q.get('direto') === '1' ? '1' : '0');
-  const direto = localStorage.getItem('sigeo-direto') === '1';
+  let modoDireto = false;
+  try {
+    if (q.has('direto')) localStorage.setItem('sigeo-direto', q.get('direto') === '1' ? '1' : '0');
+    modoDireto = localStorage.getItem('sigeo-direto') === '1';
+  } catch (e) {}
 
   if (!navigator.onLine) {
     document.getElementById('msg').textContent = 'Sem internet. Por enquanto, o SIGEO precisa de conexão para abrir. Conecte-se e toque aqui para tentar de novo.';
     document.getElementById('gira').style.display = 'none';
     abertura.onclick = () => location.reload();
     addEventListener('online', () => location.reload());
-  } else if (direto) {
+  } else if (modoDireto) {
     location.replace(SIGEO_URL);
   } else {
+    // O SIGEO (e a tela "Pedir acesso") avisam com a mensagem "sigeo-ok" quando abrem.
+    // Se o aviso não chega, o Google mostrou erro (401) ou pediu login, o que não funciona dentro do app.
+    let abriu = false, espera = null;
+    const semAviso = () => { if (abriu) return; abertura.classList.add('sumir'); entrar.classList.add('on'); };
+    addEventListener('message', e => {
+      if (e.data !== 'sigeo-ok' || !/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(e.origin)) return;
+      abriu = true; clearTimeout(espera);
+      abertura.classList.add('sumir'); entrar.classList.remove('on');
+    });
     const f = document.createElement('iframe');
     f.id = 'app'; f.title = 'SIGEO';
     f.allow = 'fullscreen; clipboard-read; clipboard-write';
     f.allowFullscreen = true;
     f.src = SIGEO_URL;
-    f.addEventListener('load', () => {
-      setTimeout(() => abertura.classList.add('sumir'), 400);
-      fuga.classList.add('on'); clearTimeout(fuga._t); fuga._t = setTimeout(() => fuga.classList.remove('on'), 12000);
-    });
+    // Depois que a moldura carrega, o SIGEO tem alguns segundos para avisar; sem aviso, oferece entrar direto.
+    f.addEventListener('load', () => { if (abriu) return; clearTimeout(espera); espera = setTimeout(semAviso, 6000); });
     document.body.appendChild(f);
-    // Se demorar muito, oferece abrir direto
-    setTimeout(() => abertura.classList.add('lento'), 8000);
+    espera = setTimeout(semAviso, 25000); // nem a moldura carregou
   }
 
   // Service worker: guarda a casca no aparelho e permite instalar como aplicativo

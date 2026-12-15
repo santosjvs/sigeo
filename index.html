@@ -40,6 +40,18 @@
   #entrar[data-modo=login] [data-m~=login], #entrar[data-modo=esperando] [data-m~=esperando], #entrar[data-modo=bloqueado] [data-m~=bloqueado] { display:block; }
   #entrar .lk[data-m] { display:none; }
   #entrar[data-modo=login] .lk[data-m~=login], #entrar[data-modo=esperando] .lk[data-m~=esperando], #entrar[data-modo=bloqueado] .lk[data-m~=bloqueado] { display:inline-block; }
+  /* Convite para instalar como aplicativo: sobe do rodapé depois que o SIGEO abre */
+  #instalarApp { position:fixed; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translate(-50%, 160%); z-index:4;
+    width:min(440px, calc(100% - 20px)); box-sizing:border-box; display:flex; gap:12px; align-items:center; visibility:hidden;
+    background:#fff; color:#1d2330; border:1px solid #dde1e8; border-radius:16px; padding:12px 14px; box-shadow:0 10px 32px rgba(0,0,0,.3);
+    transition:transform .35s ease, visibility .35s; }
+  #instalarApp.on { transform:translate(-50%, 0); visibility:visible; }
+  #instalarApp img { width:46px; height:46px; border-radius:12px; flex:none; }
+  #instalarApp .tx { flex:1; font-size:13.5px; line-height:1.4; color:#3d4556; }
+  #instalarApp .tx b { display:block; font-size:15.5px; color:#1d2330; margin-bottom:1px; }
+  #instalarApp .bts { display:flex; flex-direction:column; gap:4px; flex:none; align-items:stretch; }
+  #instalarApp button { font:inherit; font-weight:700; font-size:14.5px; padding:10px 16px; border-radius:10px; border:0; background:#1f6feb; color:#fff; cursor:pointer; }
+  #instalarApp button.sec { background:none; color:#5d6678; font-weight:600; font-size:13px; padding:4px 6px; }
 </style>
 </head>
 <body>
@@ -74,6 +86,11 @@
     <a class="lk" data-m="login esperando" id="lkDireto" href="#">Prefiro abrir direto no navegador</a>
     <button type="button" class="lk" data-m="bloqueado" id="lkDeNovo">Ainda não entrei: tentar de novo</button>
   </div>
+</div>
+<div id="instalarApp" role="dialog" aria-labelledby="instalarTit">
+  <img src="icones/icon-192.png" alt="">
+  <div class="tx"><b id="instalarTit">Instale o SIGEO</b>Ganha um ícone na tela inicial e abre como aplicativo, sem procurar o link.</div>
+  <div class="bts"><button type="button" id="btInstalar">📲 Instalar</button><button type="button" class="sec" id="btAgoraNao">Agora não</button></div>
 </div>
 
 <script>
@@ -145,7 +162,7 @@
     };
     addEventListener('message', e => {
       if (!ehGoogle(e.origin)) return;
-      if (e.data === 'sigeo-ok') { abriu = true; clearTimeout(espera); abertura.classList.add('sumir'); entrar.classList.remove('on'); }
+      if (e.data === 'sigeo-ok') { abriu = true; clearTimeout(espera); abertura.classList.add('sumir'); entrar.classList.remove('on'); sigeoAbriu = true; convidarInstalar(); }
       else if (e.data === 'sigeo-login-ok') { logou = true; voltouDoLogin(); }
     });
     // Voltou para o app (fechou a janela do Google ou trocou de aba): tenta de novo por dentro.
@@ -165,6 +182,32 @@
     document.body.appendChild(f);
     carregar();
   }
+
+  /* Convite para instalar: o navegador avisa (beforeinstallprompt) que o SIGEO pode ser instalado;
+     o convite aparece 3 segundos depois que o SIGEO abre. "Agora não" esconde por 7 dias neste aparelho. */
+  var pedidoInstalar = null, sigeoAbriu = false, convidado = false;
+  const instalarApp = document.getElementById('instalarApp');
+  function convidarInstalar() {
+    const jaInstalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    let adiado = false;
+    try { adiado = Date.now() - (+localStorage.getItem('sigeo-instalar-adiado') || 0) < 7 * 864e5; } catch (e) {}
+    if (convidado || jaInstalado || adiado || !sigeoAbriu || !pedidoInstalar) return;
+    convidado = true;
+    setTimeout(() => { if (pedidoInstalar) instalarApp.classList.add('on'); }, 3000);
+  }
+  const fecharConvite = adiar => {
+    instalarApp.classList.remove('on');
+    if (adiar) { try { localStorage.setItem('sigeo-instalar-adiado', String(Date.now())); } catch (e) {} }
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; convidarInstalar(); });
+  addEventListener('appinstalled', () => { pedidoInstalar = null; fecharConvite(false); });
+  document.getElementById('btAgoraNao').onclick = () => fecharConvite(true);
+  document.getElementById('btInstalar').onclick = async () => {
+    const p = pedidoInstalar; if (!p) return fecharConvite(false);
+    pedidoInstalar = null; fecharConvite(false);
+    p.prompt();
+    try { const r = await p.userChoice; if (r.outcome !== 'accepted') fecharConvite(true); } catch (e) {}
+  };
 
   // Service worker: guarda a casca no aparelho e permite instalar como aplicativo
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

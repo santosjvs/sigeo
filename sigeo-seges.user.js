@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SIGEO → SEGES
 // @namespace    sigeo
-// @version      6.53.2
+// @version      6.53.3
 // @description  Botão SIGEO nas telas de notas e de faltas do SEGES (faz o mesmo que o favorito Preencher SEGES).
 // @match        https://seges.sedu.es.gov.br/*
 // @grant        none
@@ -402,15 +402,24 @@
 };
   var ID = 'sigeo-tm-botao';
   var temTela = function(){ return !!document.querySelector('table.absences-table, input[id^="vue_decimal_input"]'); };
+  var entrada = function(){ return location.pathname.indexOf('/users/sign_in') === 0; };
+  var avisar = function(){
+    var A = 'sigeo-tm-aviso', d = document.getElementById(A); if(d){ d.remove(); return; }
+    d = document.createElement('div'); d.id = A; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:14px;bottom:74px;z-index:2147483646;box-sizing:border-box;width:320px;max-width:calc(100vw - 28px);padding:14px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#1d2330;font:15px/1.45 Arial,Helvetica,sans-serif;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.35)';
+    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.53.3</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
+    d.querySelector('button').addEventListener('click', function(){ d.remove(); });
+    document.body.appendChild(d);
+  };
   var ver = function(){
     if(!document.body) return;
-    var b = document.getElementById(ID), ok = temTela();
+    var b = document.getElementById(ID), ok = temTela() || entrada();
     if(!ok){ if(b) b.remove(); return; }
     if(b) return;
     b = document.createElement('button'); b.id = ID; b.type = 'button'; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 32 32" style="flex:none"><rect width="32" height="32" rx="7.5" fill="#fff"/><path d="M10 6h9l6 6v13a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#1f6feb"/><path d="M19 6v4.5a1.5 1.5 0 0 0 1.5 1.5H25" fill="none" stroke="#fff" stroke-width="1.6"/><text x="16.3" y="23.2" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">S</text></svg><span>SIGEO</span>';
-    b.title = 'Preencher as notas ou as faltas com o que foi copiado do SIGEO';
+    b.title = entrada() ? 'Ver se o botão do SIGEO está funcionando' : 'Preencher as notas ou as faltas com o que foi copiado do SIGEO';
     b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483646;padding:12px 18px;border-radius:26px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 16px Arial,Helvetica,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;gap:8px';
-    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); rodar(); });
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if(temTela()) rodar(); else avisar(); });
     document.body.appendChild(b);
   };
   ver(); setInterval(ver, 1500);

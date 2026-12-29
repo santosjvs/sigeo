@@ -67,7 +67,7 @@
 <script>
 /* Chrome, Samsung Internet e outros navegadores do Android não aceitam extensões */
 const ua = navigator.userAgent;
-document.getElementById('troque').hidden = !(/Android/.test(ua) && !/EdgA|Firefox/.test(ua));
+document.getElementById('troque').hidden = !(/Android|X11; Linux/.test(ua) && navigator.maxTouchPoints > 0 && !/Edg|Firefox/.test(ua));
 document.getElementById('endereco').onclick = async () => {
   const a = document.getElementById('aviso2');
   try { await navigator.clipboard.writeText(location.origin + location.pathname); a.textContent = '✔ Endereço copiado.'; } catch (e) { a.textContent = 'Não consegui copiar. O endereço é ' + location.host + location.pathname; }

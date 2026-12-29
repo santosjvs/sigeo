@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Botão SIGEO no tablet e no celular</title>
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<style>
+  :root { color-scheme:light dark; --t:#1d2330; --f:#4d576b; --b:#f5f6f8; --c:#fff; --l:#d5dce8; --a:#1a5fd0; }
+  @media (prefers-color-scheme:dark) { :root { --t:#e8edf7; --f:#b3bfd6; --b:#131a28; --c:#1b2537; --l:#33415c; --a:#8ab8ff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--b); color:var(--t); font:17px/1.5 "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width:600px; margin:0 auto; padding:24px 16px 56px; }
+  h1 { font-size:24px; line-height:1.25; margin:0 0 6px; } h2 { font-size:18px; margin:0 0 6px; } p { margin:0 0 12px; }
+  section { background:var(--c); border:1px solid var(--l); border-radius:14px; padding:16px; margin-top:16px; } section p:last-child { margin-bottom:0; }
+  .f { color:var(--f); font-size:15px; } a { color:var(--a); }
+  .bt { display:block; width:100%; min-height:48px; padding:12px 16px; margin:0 0 12px; border:1px solid #1f6feb; border-radius:11px; background:#1f6feb; color:#fff; font:inherit; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }
+  .bt.sec { background:transparent; color:var(--t); border-color:var(--l); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Botão SIGEO no tablet e no celular</h1>
+<p class="f">Ele aparece nas telas de notas e de faltas do SEGES. Instale uma vez só, no <b>Edge</b> ou no <b>Firefox</b>.</p>
+
+<section>
+<h2>1. Tenha o Tampermonkey</h2>
+<p>Se ainda não tem: abra o menu <b>⋯</b> do navegador › <b>Extensões</b>, procure <b>Tampermonkey</b> e adicione.</p>
+</section>
+
+<section>
+<h2>2. Instale o botão</h2>
+<a class="bt" href="https://raw.githubusercontent.com/santosjvs/sigeo/main/sigeo-seges.user.js">Instalar o botão SIGEO</a>
+<p>O Tampermonkey abre uma tela dele. Toque em <b>Instalar</b>. Se você já tinha o botão, ela mostra <b>Atualizar</b> ou <b>Reinstalar</b>.</p>
+</section>
+
+<section>
+<h2>Abriu só um monte de texto?</h2>
+<p>Volte a esta página e tente o outro caminho:</p>
+<a class="bt sec" href="sigeo-seges.user.js">Instalar pelo caminho 2</a>
+<p>Se também não abrir, copie o script. Depois, no menu <b>⋯</b> › <b>Extensões</b> › <b>Tampermonkey</b> › <b>Criar um novo script</b>, apague o que estiver lá, cole e salve.</p>
+<button class="bt sec" id="copiar" type="button">Copiar o script</button>
+<p class="f" id="aviso" role="status"></p>
+</section>
+
+<p class="f" style="margin-top:16px">O botão não guarda dados nem senha e só funciona no site do SEGES. Projeto independente, sem vínculo com a SEDU. <a href="privacidade.html">Política de privacidade</a></p>
+</main>
+<script>
+document.getElementById('copiar').onclick = async () => {
+  const a = document.getElementById('aviso');
+  try {
+    const r = await fetch('sigeo-seges.user.js', { cache: 'no-store' }); if (!r.ok) throw 0;
+    await navigator.clipboard.writeText(await r.text()); a.textContent = '✔ Script copiado. Agora cole no Tampermonkey.';
+  } catch (e) { a.textContent = 'Não consegui copiar. Confira a internet e tente de novo.'; }
+};
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SIGEO → SEGES
 // @namespace    sigeo
-// @version      6.54.1
+// @version      6.55.0
 // @description  Botão SIGEO nas telas de notas e de faltas do SEGES (faz o mesmo que o favorito Preencher SEGES).
 // @match        https://seges.sedu.es.gov.br/*
 // @grant        none
@@ -407,7 +407,7 @@
     var A = 'sigeo-tm-aviso', d = document.getElementById(A); if(d){ d.remove(); return; }
     d = document.createElement('div'); d.id = A; d.setAttribute('role', 'status');
     d.style.cssText = 'position:fixed;left:14px;bottom:74px;z-index:2147483646;box-sizing:border-box;width:320px;max-width:calc(100vw - 28px);padding:14px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#1d2330;font:15px/1.45 Arial,Helvetica,sans-serif;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.35)';
-    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.54.1</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
+    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.55.0</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
     d.querySelector('button').addEventListener('click', function(){ d.remove(); });
     document.body.appendChild(d);
   };

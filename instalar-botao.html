@@ -24,20 +24,32 @@
 <h1>Botão SIGEO no tablet e no celular</h1>
 <p class="f">Ele aparece nas telas de notas e de faltas do SEGES. Instale uma vez só, no <b>Edge</b> ou no <b>Firefox</b>.</p>
 
+<section id="troque" hidden>
+<h2>Abra no Edge ou no Firefox</h2>
+<p>Este navegador não aceita o Tampermonkey. Copie o endereço e abra no Edge ou no Firefox do celular ou do tablet.</p>
+<button class="bt sec" id="endereco" type="button">Copiar o endereço</button>
+<p class="f" id="aviso2" role="status"></p>
+</section>
+
 <section>
 <h2>1. Tenha o Tampermonkey</h2>
-<p>Se ainda não tem: abra o menu <b>⋯</b> do navegador › <b>Extensões</b>, procure <b>Tampermonkey</b> e adicione.</p>
+<p>Se ainda não tem, toque no navegador que você está usando e adicione:</p>
+<a class="bt sec" href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener">Tampermonkey no Edge</a>
+<a class="bt sec" href="https://addons.mozilla.org/firefox/addon/tampermonkey/" target="_blank" rel="noopener">Tampermonkey no Firefox</a>
+<p class="f">Se o link não deixar adicionar, procure pelo menu <b>⋯</b> do navegador › <b>Extensões</b> › <b>Tampermonkey</b>.</p>
 </section>
 
 <section>
 <h2>2. Instale o botão</h2>
 <a class="bt" href="https://raw.githubusercontent.com/santosjvs/sigeo/main/sigeo-seges.user.js">Instalar o botão SIGEO</a>
 <p>O Tampermonkey abre uma tela dele. Toque em <b>Instalar</b>. Se você já tinha o botão, ela mostra <b>Atualizar</b> ou <b>Reinstalar</b>.</p>
+<p class="f">Apareceu uma pergunta sobre o <b>AdGuard</b>? Se você já usa esse aplicativo, toque em <b>Abrir</b> e em <b>Adicionar</b>: ele também instala o botão, e aí funciona no Edge e no Chrome.</p>
 </section>
 
 <section>
 <h2>3. Confira</h2>
 <p>Abra a página de entrada do SEGES. O botão <b>SIGEO</b> aparece embaixo, à esquerda. Toque nele: deve aparecer <b>O botão SIGEO está funcionando</b>. Não precisa entrar com a senha.</p>
+<p class="f">Não apareceu? Use uma janela normal, não a anônima. No Edge, veja nos detalhes da extensão Tampermonkey se há uma permissão para <b>scripts de usuário</b>, ligue e recarregue a página.</p>
 <a class="bt sec" href="https://seges.sedu.es.gov.br/" target="_blank" rel="noopener">Abrir o SEGES para conferir</a>
 </section>
 
@@ -53,6 +65,13 @@
 <p class="f" style="margin-top:16px">O botão não guarda dados nem senha e só funciona no site do SEGES. Projeto independente, sem vínculo com a SEDU. <a href="privacidade.html">Política de privacidade</a></p>
 </main>
 <script>
+/* Chrome, Samsung Internet e outros navegadores do Android não aceitam extensões */
+const ua = navigator.userAgent;
+document.getElementById('troque').hidden = !(/Android/.test(ua) && !/EdgA|Firefox/.test(ua));
+document.getElementById('endereco').onclick = async () => {
+  const a = document.getElementById('aviso2');
+  try { await navigator.clipboard.writeText(location.origin + location.pathname); a.textContent = '✔ Endereço copiado.'; } catch (e) { a.textContent = 'Não consegui copiar. O endereço é ' + location.host + location.pathname; }
+};
 document.getElementById('copiar').onclick = async () => {
   const a = document.getElementById('aviso');
   try {

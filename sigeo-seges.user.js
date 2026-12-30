@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SIGEO → SEGES
 // @namespace    sigeo
-// @version      6.55.0
+// @version      6.57.0
 // @description  Botão SIGEO nas telas de notas e de faltas do SEGES (faz o mesmo que o favorito Preencher SEGES).
 // @match        https://seges.sedu.es.gov.br/*
 // @grant        none
@@ -25,7 +25,7 @@
   var BT = 'padding:6px 12px;border-radius:6px;border:1px solid #94a3b8;background:#f8fafc;cursor:pointer;font:inherit;margin:4px 6px 0 0';
   var BTP = 'padding:6px 12px;border-radius:6px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;cursor:pointer;font:inherit;font-weight:bold;margin:4px 6px 0 0';
   var acoes = {};
-  var mostrar = function(html){ p.innerHTML = '<div style="display:flex;align-items:center;margin-bottom:8px"><b style="font-size:15px;color:#1d4ed8;display:flex;align-items:center"><svg width="20" height="20" viewBox="0 0 32 32" style="flex:none;margin-right:7px"><rect width="32" height="32" rx="7.5" fill="#1f6feb"/><path d="M10 6h9l6 6v13a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#fff"/><path d="M19 6v4.5a1.5 1.5 0 0 0 1.5 1.5H25" fill="none" stroke="#1f6feb" stroke-width="1.6"/><text x="16.3" y="23.2" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-weight="800" font-size="13" fill="#1f6feb">S</text></svg> SIGEO ⇄ SEGES</b><span style="flex:1"></span><button data-a="fechar" title="Fechar" style="border:0;background:none;font-size:18px;cursor:pointer;color:#64748b">✕</button></div>' + html; };
+  var mostrar = function(html){ p.innerHTML = '<div style="display:flex;align-items:center;margin-bottom:8px"><b style="font-size:15px;color:#1d4ed8;display:flex;align-items:center"><svg width="20" height="20" viewBox="0 0 32 32" style="flex:none;margin-right:7px"><rect width="32" height="32" rx="7" fill="#1f6feb"/><path d="M0 8H4M0 16H4M0 24H4" stroke="#74a9ff" stroke-width="2"/><circle cx="4" cy="8" r="1" fill="#74a9ff"/><circle cx="4" cy="16" r="1" fill="#74a9ff"/><circle cx="4" cy="24" r="1" fill="#74a9ff"/><path transform="translate(2 0)" d="M21.3 11.1C20.1 9.1 18.4 7.85 16 7.85C13 7.85 11.1 9.5 11.1 11.9C11.1 14.5 13.2 15.2 16 15.9C18.8 16.6 21.05 17.6 21.05 20.1C21.05 22.6 19 24.2 16 24.2C13.4 24.2 11.4 23 10.1 20.7" fill="none" stroke="#fff" stroke-width="4.4"/></svg> SIGEO ⇄ SEGES</b><span style="flex:1"></span><button data-a="fechar" title="Fechar" style="border:0;background:none;font-size:18px;cursor:pointer;color:#64748b">✕</button></div>' + html; };
   var lista = function(titulo, itens, cor){ if(!itens.length) return ''; return '<details' + (itens.length <= 6 ? ' open' : '') + ' style="margin:6px 0"><summary style="cursor:pointer;color:' + (cor || '#1f2937') + '"><b>' + titulo + ' (' + itens.length + ')</b></summary><ul style="margin:4px 0;padding-left:20px">' + itens.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>'; };
   acoes.fechar = function(){ p.remove(); };
   p.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); if(b && acoes[b.dataset.a]) acoes[b.dataset.a](); });
@@ -407,7 +407,7 @@
     var A = 'sigeo-tm-aviso', d = document.getElementById(A); if(d){ d.remove(); return; }
     d = document.createElement('div'); d.id = A; d.setAttribute('role', 'status');
     d.style.cssText = 'position:fixed;left:14px;bottom:74px;z-index:2147483646;box-sizing:border-box;width:320px;max-width:calc(100vw - 28px);padding:14px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#1d2330;font:15px/1.45 Arial,Helvetica,sans-serif;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.35)';
-    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.55.0</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
+    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.57.0</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
     d.querySelector('button').addEventListener('click', function(){ d.remove(); });
     document.body.appendChild(d);
   };
@@ -416,7 +416,7 @@
     var b = document.getElementById(ID), ok = temTela() || entrada();
     if(!ok){ if(b) b.remove(); return; }
     if(b) return;
-    b = document.createElement('button'); b.id = ID; b.type = 'button'; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 32 32" style="flex:none"><rect width="32" height="32" rx="7.5" fill="#fff"/><path d="M10 6h9l6 6v13a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="#1f6feb"/><path d="M19 6v4.5a1.5 1.5 0 0 0 1.5 1.5H25" fill="none" stroke="#fff" stroke-width="1.6"/><text x="16.3" y="23.2" text-anchor="middle" font-family="Segoe UI,Roboto,Arial,sans-serif" font-weight="800" font-size="13" fill="#fff">S</text></svg><span>SIGEO</span>';
+    b = document.createElement('button'); b.id = ID; b.type = 'button'; b.innerHTML = '<svg width="22" height="22" viewBox="0 0 32 32" style="flex:none"><rect width="32" height="32" rx="7" fill="#fff"/><path d="M0 8H4M0 16H4M0 24H4" stroke="#8db6fb" stroke-width="2"/><circle cx="4" cy="8" r="1" fill="#8db6fb"/><circle cx="4" cy="16" r="1" fill="#8db6fb"/><circle cx="4" cy="24" r="1" fill="#8db6fb"/><path transform="translate(2 0)" d="M21.3 11.1C20.1 9.1 18.4 7.85 16 7.85C13 7.85 11.1 9.5 11.1 11.9C11.1 14.5 13.2 15.2 16 15.9C18.8 16.6 21.05 17.6 21.05 20.1C21.05 22.6 19 24.2 16 24.2C13.4 24.2 11.4 23 10.1 20.7" fill="none" stroke="#1f6feb" stroke-width="4.4"/></svg><span>SIGEO</span>';
     b.title = entrada() ? 'Ver se o botão do SIGEO está funcionando' : 'Preencher as notas ou as faltas com o que foi copiado do SIGEO';
     b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483646;padding:12px 18px;border-radius:26px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 16px Arial,Helvetica,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;gap:8px';
     b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if(temTela()) rodar(); else avisar(); });

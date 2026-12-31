@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SIGEO → SEGES
 // @namespace    sigeo
-// @version      6.57.0
+// @version      6.59.0
 // @description  Botão SIGEO nas telas de notas e de faltas do SEGES (faz o mesmo que o favorito Preencher SEGES).
 // @match        https://seges.sedu.es.gov.br/*
 // @grant        none
@@ -41,7 +41,7 @@
   };
   var MARCA_F = 'SIGEO-SEGES-FALTAS-1', MARCA_DS = 'SEGES-SIGEO-NOTAS-1', MARCA_DF = 'SEGES-SIGEO-FALTAS-1';
   var copiarTxt = function(txt, aviso, resumo){
-    var ok = function(){ aviso.style.color = '#15803d'; aviso.innerHTML = '✔ <b>Copiado</b> (' + esc(resumo) + '). No SIGEO, cole em <b>' + (txt.indexOf(MARCA_DF) === 0 ? 'Chamada › SEGES › Trazer faltas do SEGES' : 'Notas › 📥 Importar › SEGES') + '</b>.'; };
+    var ok = function(){ aviso.style.color = '#15803d'; aviso.innerHTML = '✔ <b>Copiado</b> (' + esc(resumo) + '). No SIGEO, cole em <b>' + (txt.indexOf(MARCA_DF) === 0 ? 'Chamada › 📥 Importar' : 'Notas › 📥 Importar › SEGES') + '</b>.'; };
     var manual = function(){ aviso.style.color = '#b91c1c'; aviso.innerHTML = 'O navegador não deixou copiar sozinho. Selecione todo o texto abaixo e copie (Ctrl+C, ou toque e segure › Copiar):<textarea readonly style="width:100%;height:60px;box-sizing:border-box;font:11px monospace;margin-top:4px"></textarea>'; var t = aviso.querySelector('textarea'); t.value = txt; t.focus(); t.select(); };
     var velho = function(){ var t = document.createElement('textarea'), r = false; t.value = txt; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); try { r = document.execCommand('copy'); } catch(e){} t.remove(); return r; };
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function(){ if(velho()) ok(); else manual(); });
@@ -74,14 +74,14 @@
   var comCampos = linhas.filter(function(l){ return l.ins.length; });
 
   mostrar(blocoSigeo('as notas') + '<p style="margin:0 0 6px">Nesta página: <b>' + comCampos.length + ' estudantes</b> com campos de nota e <b>' + avsS.length + ' avaliações</b>.</p>'
-    + '<p style="margin:0 0 6px">1. No SIGEO, na guia Notas da turma, abra o botão <b>SEGES</b> e clique em <b>📤 Copiar para o SEGES</b>.<br>2. Clique na caixa abaixo e pressione <b>Ctrl+V</b>.</p>'
+    + '<p style="margin:0 0 6px">1. No SIGEO, na guia Notas da turma, clique em <b>📤 Exportar</b> › <b>Copiar para o SEGES</b>.<br>2. Clique na caixa abaixo e pressione <b>Ctrl+V</b>.</p>'
     + '<textarea data-t placeholder="Cole aqui (Ctrl+V)" style="width:100%;height:64px;box-sizing:border-box;font:12px monospace;border:1px solid #94a3b8;border-radius:6px;padding:6px"></textarea><p data-msg style="color:#b91c1c;margin:6px 0 0"></p>');
   var ta = p.querySelector('[data-t]'); ta.focus();
   ta.addEventListener('input', function(){
     var txt = ta.value.trim(), msg = p.querySelector('[data-msg]');
     if(!txt) return;
     if(txt.indexOf('SEGES-SIGEO') === 0){ msg.textContent = 'Este texto foi copiado DAQUI do SEGES. Cole-o no SIGEO (Notas › 📥 Importar › SEGES).'; return; }
-    if(txt.indexOf(MARCA_F) === 0){ msg.textContent = 'Estas são as FALTAS. Para elas, abra no SEGES a tela Lançar Faltas e clique no favorito lá. Aqui, cole as notas (botão “📤 Copiar para o SEGES” em Exportar para o SEGES).'; return; }
+    if(txt.indexOf(MARCA_F) === 0){ msg.textContent = 'Estas são as FALTAS. Para elas, abra no SEGES a tela Lançar Faltas e clique no favorito lá. Aqui, cole as notas (guia Notas › 📤 Exportar › Copiar para o SEGES).'; return; }
     if(txt.indexOf(MARCA) !== 0){ msg.textContent = 'Este texto não veio do botão “📤 Copiar para o SEGES” do SIGEO. Copie de novo e cole aqui.'; return; }
     var d; try { d = JSON.parse(txt.slice(MARCA.length)); } catch(e){ msg.textContent = 'O texto colado está incompleto. Copie de novo no SIGEO.'; return; }
     preparar(d);
@@ -281,14 +281,14 @@
     var estado = function(a){ if(!a) return '?'; var t = a.textContent.replace(/\s+/g, ''); return t === '•' ? 'P' : t === 'F' ? 'F' : t === 'FJ' ? 'J' : t.indexOf('---') >= 0 ? '-' : '?'; };
 
     mostrar(blocoSigeo('as presenças e faltas do mês') + '<p style="margin:0 0 6px"><b>Lançar faltas</b> · nesta página: <b>' + ativos.length + ' estudantes</b> e <b>' + plur(cols.length, 'aula', 'aulas') + '</b>' + (cols.length ? ' (' + cols.map(rotCol).join(', ') + ')' : '') + '.</p>'
-      + '<p style="margin:0 0 6px">1. No SIGEO, na <b>Chamada</b> da turma, clique em <b>SEGES</b> › <b>Enviar faltas para o SEGES</b> › <b>📤 Copiar</b>.<br>2. Clique na caixa abaixo e pressione <b>Ctrl+V</b>.</p>'
+      + '<p style="margin:0 0 6px">1. No SIGEO, na <b>Chamada</b> da turma, clique em <b>📤 Exportar</b> › <b>Copiar para o SEGES</b> › <b>📤 Copiar</b>.<br>2. Clique na caixa abaixo e pressione <b>Ctrl+V</b>.</p>'
       + '<textarea data-t placeholder="Cole aqui (Ctrl+V)" style="width:100%;height:64px;box-sizing:border-box;font:12px monospace;border:1px solid #94a3b8;border-radius:6px;padding:6px"></textarea><p data-msg style="color:#b91c1c;margin:6px 0 0"></p>');
     var ta = p.querySelector('[data-t]'); ta.focus();
     ta.addEventListener('input', function(){
       var txt = ta.value.trim(), msg = p.querySelector('[data-msg]');
       if(!txt) return;
-      if(txt.indexOf('SEGES-SIGEO') === 0){ msg.textContent = 'Este texto foi copiado DAQUI do SEGES. Cole-o no SIGEO (Chamada › SEGES › Trazer faltas do SEGES).'; return; }
-      if(txt.indexOf(MARCA) === 0){ msg.textContent = 'Estas são as NOTAS. Para as faltas, copie no SIGEO pela Chamada da turma › SEGES › Enviar faltas para o SEGES.'; return; }
+      if(txt.indexOf('SEGES-SIGEO') === 0){ msg.textContent = 'Este texto foi copiado DAQUI do SEGES. Cole-o no SIGEO (Chamada › 📥 Importar).'; return; }
+      if(txt.indexOf(MARCA) === 0){ msg.textContent = 'Estas são as NOTAS. Para as faltas, copie no SIGEO pela Chamada da turma › 📤 Exportar › Copiar para o SEGES.'; return; }
       if(txt.indexOf(MARCA_F) !== 0){ msg.textContent = 'Este texto não veio da Chamada do SIGEO (SEGES › Enviar faltas para o SEGES). Copie de novo e cole aqui.'; return; }
       var d; try { d = JSON.parse(txt.slice(MARCA_F.length)); } catch(e){ msg.textContent = 'O texto colado está incompleto. Copie de novo no SIGEO.'; return; }
       preparar(d);
@@ -407,7 +407,7 @@
     var A = 'sigeo-tm-aviso', d = document.getElementById(A); if(d){ d.remove(); return; }
     d = document.createElement('div'); d.id = A; d.setAttribute('role', 'status');
     d.style.cssText = 'position:fixed;left:14px;bottom:74px;z-index:2147483646;box-sizing:border-box;width:320px;max-width:calc(100vw - 28px);padding:14px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#1d2330;font:15px/1.45 Arial,Helvetica,sans-serif;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.35)';
-    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.57.0</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
+    d.innerHTML = '<b style="color:#15803d">✔ O botão SIGEO está funcionando</b><p style="margin:6px 0 12px">Entre no SEGES e abra a tela de <b>notas</b> ou de <b>Lançar Faltas</b>: ele aparece lá, neste mesmo canto.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="color:#4d576b;font-size:13px">Versão 6.59.0</span><button type="button" style="min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;font:bold 15px Arial,Helvetica,sans-serif;cursor:pointer">Entendi</button></div>';
     d.querySelector('button').addEventListener('click', function(){ d.remove(); });
     document.body.appendChild(d);
   };
